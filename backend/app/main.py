@@ -1,11 +1,7 @@
-
 from fastapi import FastAPI, HTTPException, Depends
-from pydantic import BaseModel
-from enum import Enum
 from sqlalchemy.orm import Session
-
 from .database import SessionLocal
-from . import models
+from . import models, schemas
 
 
 app = FastAPI()
@@ -18,32 +14,6 @@ def get_db():
         yield db
     finally:
         db.close()
-
-
-# Enumerações
-class Prioridade(str, Enum):
-    BAIXA = "baixa"
-    MEDIA = "media"
-    ALTA = "alta"
-    CRITICA = "critica"
-
-
-class StatusChamado(str, Enum):
-    ABERTO = "aberto"
-    EM_ATENDIMENTO = "em_atendimento"
-    RESOLVIDO = "resolvido"
-
-
-# Modelos de entrada
-class Chamado(BaseModel):
-    titulo: str
-    motivo: str
-    prioridade: Prioridade
-
-
-class AtualizarStatus(BaseModel):
-    status: StatusChamado
-
 
 # Rota inicial
 @app.get("/")
@@ -79,7 +49,7 @@ def buscar_chamado(
 # Criar chamado
 @app.post("/tickets")
 def criar_chamado(
-    chamado: Chamado,
+    chamado: schemas.ChamadoCreate,
     db: Session = Depends(get_db)
 ):
     novo_chamado = models.Ticket(
@@ -100,7 +70,7 @@ def criar_chamado(
 @app.put("/tickets/{ticket_id}")
 def atualizar_chamado(
     ticket_id: int,
-    dados: AtualizarStatus,
+    dados: schemas.AtualizarStatus,
     db: Session = Depends(get_db)
 ):
     chamado = db.query(models.Ticket).filter(
