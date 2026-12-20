@@ -22,13 +22,13 @@ def inicio():
 
 
 # Listar todos os chamados
-@app.get("/tickets")
+@app.get("/tickets", response_model=list[schemas.ChamadoResponse])
 def listar_chamados(db: Session = Depends(get_db)):
     return db.query(models.Ticket).all()
 
 
 # Buscar chamado por ID
-@app.get("/tickets/{ticket_id}")
+@app.get("/tickets/{ticket_id}", response_model=schemas.ChamadoResponse)
 def buscar_chamado(
     ticket_id: int,
     db: Session = Depends(get_db)
@@ -47,7 +47,7 @@ def buscar_chamado(
 
 
 # Criar chamado
-@app.post("/tickets")
+@app.post("/tickets", response_model=schemas.ChamadoResponse)
 def criar_chamado(
     chamado: schemas.ChamadoCreate,
     db: Session = Depends(get_db)
@@ -67,7 +67,7 @@ def criar_chamado(
 
 
 # Atualizar status do chamado
-@app.put("/tickets/{ticket_id}")
+@app.put("/tickets/{ticket_id}", response_model=schemas.ChamadoResponse)
 def atualizar_chamado(
     ticket_id: int,
     dados: schemas.AtualizarStatus,

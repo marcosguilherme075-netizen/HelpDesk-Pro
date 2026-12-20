@@ -19,3 +19,10 @@ class StatusChamado(str, Enum):
 
 class AtualizarStatus(BaseModel):
     status: StatusChamado
+
+class ChamadoResponse(BaseModel):
+    id: int
+    titulo: str
+    motivo: str
+    prioridade: Prioridade
+    status: StatusChamado
